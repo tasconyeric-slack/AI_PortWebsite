@@ -1,0 +1,358 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f6f4ef;
+  --surface: #fdfcf9;
+  --surface-soft: #eeeae2;
+  --control-line: #7b858a;
+  --ink: #1c2328;
+  --muted: #535d65;
+  --accent: #295d78;
+  --accent-strong: #1e4a61;
+  --accent-wash: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  --line: #dcd8ce;
+  --line-strong: #c3c9c8;
+  --panel: #1a2a33;
+  --panel-ink: #eef3f2;
+  --panel-muted: #a9bbc2;
+  --panel-line: #3a5462;
+  --panel-accent: #8cc4d2;
+  --butter: #f2c14e;
+  --dusty: #5b8bb2;
+  --dots: color-mix(in srgb, var(--ink) 7%, transparent);
+  --header-h: 4.25rem;
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --font-cjk:
+    "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Noto Sans CJK SC",
+    "Source Han Sans SC", "Microsoft YaHei";
+  color-scheme: light;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --header-h: 4.5rem;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-wash: var(--accent-wash);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-panel: var(--panel);
+  --color-panel-ink: var(--panel-ink);
+  --color-panel-muted: var(--panel-muted);
+  --color-panel-line: var(--panel-line);
+  --color-panel-accent: var(--panel-accent);
+  --color-butter: var(--butter);
+  --color-dusty: var(--dusty);
+  /* Latin faces first; Chinese falls through to installed system CJK fonts (no web-font download). */
+  --font-display:
+    "Bricolage Grotesque Variable", "Arial Black", var(--font-cjk), sans-serif;
+  --font-body: "Manrope Variable", system-ui, var(--font-cjk), sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, var(--font-cjk), monospace;
+}
+
+html {
+  scroll-padding-top: calc(var(--header-h) + 1rem);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--surface);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+@layer components {
+  /* Case-study pages only. */
+  .bg-dots {
+    background-image: radial-gradient(circle, var(--dots) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  /* Legacy display role, still used by the case-study pages. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.025em;
+  }
+
+  /* ---------- Type roles ---------- */
+
+  .type-h1,
+  .type-h2,
+  .type-h3,
+  .type-h4 {
+    font-family: var(--font-display);
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  /* ≈44 / 62 / 90px at 390 / 768 / 1440. Largest type at every width. */
+  .type-h1 {
+    font-size: clamp(2.75rem, 1.65rem + 4.6vw, 5.625rem);
+    font-weight: 650;
+    line-height: 0.97;
+    letter-spacing: -0.04em;
+  }
+
+  /* Every section heading: ≈34 / 44 / 60px. */
+  .type-h2 {
+    font-size: clamp(2.125rem, 1.45rem + 2.6vw, 3.75rem);
+    font-weight: 630;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+
+  /* Product titles — Final v1.0 §3 (Issue #27). */
+  .type-h3 {
+    font-size: clamp(1.5rem, 1.15rem + 1.25vw, 2.25rem);
+    font-weight: 620;
+    line-height: 1.16;
+    letter-spacing: -0.02em;
+  }
+
+  /* Supporting titles: research, workbooks heading, background sub-heads. */
+  .type-h4 {
+    font-size: clamp(1.375rem, 1.2rem + 0.55vw, 1.75rem);
+    font-weight: 620;
+    line-height: 1.15;
+    letter-spacing: -0.022em;
+  }
+
+  /* Sentence-case label in accent: section names, project categories. */
+  .type-label {
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.005em;
+    color: var(--accent);
+  }
+
+  /* Numbers, file names, status, schematic captions: the only mono role. */
+  .type-meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+  }
+
+  .type-lead {
+    font-size: clamp(1rem, 0.93rem + 0.3vw, 1.1875rem);
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  /* Small uppercase eyebrow over project copy ("The problem", "How it works"). */
+  .eyebrow {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* Uppercase variant of .type-meta for schematic captions. */
+  .eyebrow-meta {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ---------- Links and buttons ---------- */
+
+  .link {
+    color: var(--ink);
+    font-weight: 650;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.28em;
+    transition:
+      color 160ms ease-out,
+      text-decoration-thickness 160ms ease-out;
+  }
+
+  .link:hover {
+    color: var(--accent-strong);
+    text-decoration-thickness: 2px;
+  }
+
+  .btn {
+    display: inline-flex;
+    min-height: 2.875rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-sm);
+    padding: 0.6875rem 1.125rem;
+    font-size: 0.9375rem;
+    font-weight: 680;
+    line-height: 1.2;
+    transition:
+      background-color 160ms ease-out,
+      color 160ms ease-out,
+      border-color 160ms ease-out;
+  }
+
+  .btn-primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--surface);
+  }
+
+  .btn-primary:hover {
+    border-color: var(--accent-strong);
+    background: var(--accent-strong);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--control-line);
+  }
+
+  .btn-secondary:hover {
+    background: var(--accent-wash);
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
+  .btn-secondary:active {
+    background: var(--surface-soft);
+    color: var(--accent-strong);
+  }
+
+  .btn-sm {
+    min-height: 2.75rem;
+    padding: 0.5rem 0.875rem;
+    font-size: 0.875rem;
+  }
+}
+
+/*
+ * Simplified Chinese: the lowercase / uppercase styling and tight or wide
+ * tracking are Latin typographic devices. Chinese keeps natural spacing, and any
+ * Latin terms inside it (AI, LLM, DCF …) keep their case.
+ */
+:lang(zh)
+  :is(
+    .type-h1,
+    .type-h2,
+    .type-h3,
+    .type-h4,
+    .type-label,
+    .type-meta,
+    .eyebrow,
+    .eyebrow-meta,
+    .display
+  ) {
+  letter-spacing: 0;
+}
+
+/* Wide-tracked utilities on the case pages (mono eyebrows, categories). */
+:lang(zh) :is(.tracking-wide, .tracking-wider, .tracking-\[0\.2em\]) {
+  letter-spacing: 0.02em;
+}
+
+:lang(zh) :is(.lowercase, .uppercase, .eyebrow, .eyebrow-meta) {
+  text-transform: none;
+}
+
+:lang(zh) :is(.type-h1, .type-h2) {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+:lang(zh) .type-h1 {
+  line-height: 1.08;
+}
+
+:lang(zh) :is(.type-h2, .type-h3) {
+  line-height: 1.15;
+}
+
+:lang(zh) .type-lead {
+  line-height: 1.75;
+}
+
+mark {
+  background: color-mix(in srgb, var(--butter) 55%, transparent);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 0.15em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Final v1.0 roles adopted for product articles and new case pages (Issue #27). */
+.type-case-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 1.5rem + 2.8vw, 4rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+:lang(zh) .type-case-title {
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+.product-view-btn {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out;
+}
+.product-view-btn:hover {
+  background: var(--accent-wash);
+  border-color: var(--accent);
+}
+.product-view-btn:active {
+  background: var(--surface-soft);
+}
+.product-view-btn-selected {
+  background: var(--accent-wash);
+  border-color: var(--accent);
+  box-shadow: inset 0 -2px var(--accent);
+}

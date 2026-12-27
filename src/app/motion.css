@@ -1,0 +1,489 @@
+/*
+ * Motion system — "Precision Editorial" v2.
+ *
+ * Inspired by Anthropic's calm editorial cadence, Linear's structural precision,
+ * and Stripe Press's typographic discipline. Rules are drawn, mechanisms assemble
+ * in analytical order, and interactive nodes respond with crisp clarity.
+ *
+ * Contract (see docs/design/PORTFOLIO_DESIGN_GUIDE.md §6):
+ * - Server HTML is always fully visible; nothing starts at opacity: 0 without JS.
+ * - MotionObserver arms ONLY below-the-fold `[data-motion]` elements after mount
+ *   and reveals them cleanly via IntersectionObserver (plus bottom/jump safety).
+ * - All motion lives inside `prefers-reduced-motion: no-preference`, with the
+ *   global reduced-motion rule in globals.css as a hard backstop.
+ * - Hover feedback stays restrained: accent rules, focus borders, subtle washes,
+ *   and directional arrow nudges — zero card bounce, 3D tilt, or infinite loops.
+ */
+
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-draw: cubic-bezier(0.65, 0, 0.25, 1);
+}
+
+/* ---------- Static affordances (all visitors) ---------- */
+
+/* Hero accent phrase: a thin analyst's underline under "decide." / "决策。" */
+#hero-title .text-accent {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--accent) 42%, transparent),
+    color-mix(in srgb, var(--accent) 42%, transparent)
+  );
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 0.065em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Link-direction glyphs nudge toward where the link goes. */
+.link-glyph {
+  display: inline-block;
+  transition: transform 220ms var(--ease-out);
+}
+
+:is(a, button):is(:hover, :focus-visible) .link-glyph[data-dir="out"] {
+  transform: translate(2.5px, -2.5px);
+}
+:is(a, button):is(:hover, :focus-visible) .link-glyph[data-dir="next"] {
+  transform: translateX(3px);
+}
+:is(a, button):is(:hover, :focus-visible) .link-glyph[data-dir="prev"] {
+  transform: translateX(-3px);
+}
+:is(a, button):is(:hover, :focus-visible) .link-glyph[data-dir="down"] {
+  transform: translateY(2.5px);
+}
+:is(a, button):is(:hover, :focus-visible) .link-glyph[data-dir="up"] {
+  transform: translateY(-2.5px);
+}
+
+/* Press feedback: a crisp 1px settle, 120ms. */
+.btn {
+  transition:
+    background-color 160ms ease-out,
+    color 160ms ease-out,
+    border-color 160ms ease-out,
+    transform 120ms ease-out;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+
+/* Primary nav: hover draws an accent rule; the section in view keeps it. */
+.nav-link {
+  position: relative;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0.25rem 0;
+  height: 1.5px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform 300ms var(--ease-out);
+}
+.nav-link:hover::after,
+.nav-link[aria-current]::after {
+  transform: scaleX(1);
+  transform-origin: 0 50%;
+}
+.nav-link[aria-current] {
+  color: var(--ink);
+}
+
+/* Selected-systems rows: a vertical accent rail marks the row under the pointer. */
+.system-row {
+  position: relative;
+}
+.system-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2.5px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  transition: transform 280ms var(--ease-out);
+}
+.system-row:is(:hover, :focus-visible)::before {
+  transform: scaleY(1);
+}
+.system-row .system-idx {
+  transition: color 180ms ease-out;
+}
+.system-row:is(:hover, :focus-visible) .system-idx {
+  color: var(--accent);
+}
+
+/* Research cards: an accent rule sweeps along the top edge. */
+.research-card {
+  transition:
+    border-color 180ms ease-out,
+    box-shadow 320ms var(--ease-out);
+}
+.research-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px -1px auto -1px;
+  height: 2px;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 420ms var(--ease-out);
+}
+.research-card:is(:hover, :has(a:focus-visible)) {
+  box-shadow: 0 18px 40px -30px rgba(28, 35, 40, 0.35);
+}
+.research-card:is(:hover, :has(a:focus-visible))::before {
+  transform: scaleX(1);
+}
+
+/* Contact email composer card: quiet editorial focus when engaged. */
+.composer-card {
+  transition:
+    border-color 200ms ease-out,
+    box-shadow 320ms var(--ease-out);
+}
+.composer-card:is(:hover, :focus-within) {
+  border-color: var(--accent);
+  box-shadow: 0 18px 40px -30px rgba(28, 35, 40, 0.32);
+}
+
+/* Financial-model worksheet progress hairline. */
+.sheet-track {
+  position: relative;
+  height: 2px;
+  overflow: hidden;
+  background: var(--line);
+}
+.sheet-track-fill {
+  height: 100%;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  transition: transform 260ms var(--ease-out);
+}
+
+/* Interactive schematic nodes: crisp tactile states without card lift. */
+.diag-btn {
+  transition:
+    border-color 200ms ease-out,
+    background-color 200ms ease-out,
+    color 200ms ease-out,
+    box-shadow 260ms var(--ease-out);
+}
+
+/* Collapsible mobile disclosure chevron. */
+.mobile-disclosure summary {
+  list-style: none;
+}
+.mobile-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+.mobile-disclosure .disclosure-chevron {
+  display: inline-block;
+  transition: transform 220ms var(--ease-out);
+}
+.mobile-disclosure[open] .disclosure-chevron {
+  transform: rotate(90deg);
+}
+
+/* Scroll progress hairline (enabled via CSS scroll() or JS fallback). */
+.scroll-progress {
+  display: none;
+}
+
+/* ---------- Motion (no-preference only) ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* -- 1. Opening: hero arrives cleanly in sequence (< 1s). -- */
+  .hero-in {
+    animation: m-rise 720ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 80ms + 30ms);
+  }
+
+  #hero-title .text-accent {
+    animation: m-underline 850ms var(--ease-draw) 560ms both;
+  }
+
+  /* Live status: three soft concentric pings, then rest calmly. */
+  .live-dot {
+    position: relative;
+  }
+  .live-dot::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: 999px;
+    border: 1.5px solid var(--accent);
+    opacity: 0;
+    animation: m-ping 1.9s var(--ease-out) 1.2s 3;
+  }
+
+  /* Swapped product views settle cleanly into place. */
+  .swap-in {
+    animation: m-swap 260ms var(--ease-out) both;
+  }
+
+  /* Worksheet carousel slides glide softly along step direction. */
+  .sheet-slide:not([hidden])[data-dir="next"] {
+    animation: m-sheet-next 220ms var(--ease-out) both;
+  }
+  .sheet-slide:not([hidden])[data-dir="prev"] {
+    animation: m-sheet-prev 220ms var(--ease-out) both;
+  }
+
+  /* Mobile menu drawer entrance. */
+  .menu-in {
+    animation: m-menu 220ms var(--ease-out) both;
+  }
+  .menu-item-in {
+    animation: m-rise 340ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 45ms + 40ms);
+  }
+
+  /* -- 2. Reading progress bar (CSS scroll() + JS fallback for Safari/Firefox). -- */
+  @supports (animation-timeline: scroll()) {
+    .scroll-progress {
+      display: block;
+      position: absolute;
+      inset: auto 0 -1px 0;
+      height: 2px;
+      background: var(--accent);
+      transform-origin: 0 50%;
+      pointer-events: none;
+      animation: m-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+
+  html[data-scroll-fallback="true"] .scroll-progress {
+    display: block;
+    position: absolute;
+    inset: auto 0 -1px 0;
+    height: 2px;
+    background: var(--accent);
+    transform-origin: 0 50%;
+    transform: scaleX(var(--scroll-p, 0));
+    pointer-events: none;
+  }
+
+  /* -- 3. Viewport-triggered section openings (ink rule sweeps, then copy rises). -- */
+  .section-head[data-motion="head"] {
+    position: relative;
+  }
+  .section-head[data-motion="head"][data-state="armed"] {
+    border-top-color: transparent;
+  }
+  .section-head[data-motion="head"][data-state="armed"]::before {
+    content: "";
+    position: absolute;
+    inset: -1.5px 0 auto 0;
+    height: 1.5px;
+    background: var(--ink);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+  .section-head[data-motion="head"][data-state="armed"] > * {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+  }
+
+  .section-head[data-motion="head"][data-state="in"] {
+    border-top-color: transparent;
+  }
+  .section-head[data-motion="head"][data-state="in"]::before {
+    content: "";
+    position: absolute;
+    inset: -1.5px 0 auto 0;
+    height: 1.5px;
+    background: var(--ink);
+    transform-origin: 0 50%;
+    transform: scaleX(1);
+    transition: transform 740ms var(--ease-draw);
+  }
+  .section-head[data-motion="head"][data-state="in"] > * {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity 640ms var(--ease-out) 110ms,
+      transform 640ms var(--ease-out) 110ms;
+  }
+  .section-head[data-motion="head"][data-state="in"] > :nth-child(2) {
+    transition-delay: 190ms;
+  }
+
+  /* -- 4. Viewport-triggered editorial blocks (unmistakable calm settle). -- */
+  [data-motion="reveal"][data-state="armed"] {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  [data-motion="reveal"][data-state="in"] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity 680ms var(--ease-out),
+      transform 680ms var(--ease-out);
+    transition-delay: calc(var(--d, 0) * 110ms);
+  }
+
+  /* -- 5. Analytical schematics: staged assembly in real time on viewport entry. -- */
+  [data-motion="diagram"][data-state="armed"] .seq-stage {
+    opacity: 0;
+    transform: translate3d(-12px, 8px, 0);
+  }
+  [data-motion="diagram"][data-state="armed"] .seq-line {
+    transform-origin: 50% 0;
+    transform: scaleY(0);
+  }
+  [data-motion="diagram"][data-state="armed"] .seq-chip {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  [data-motion="diagram"][data-state="armed"] .seq-foot {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+
+  [data-motion="diagram"][data-state="in"] .seq-stage {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity 580ms var(--ease-out),
+      transform 580ms var(--ease-out);
+    transition-delay: calc(var(--s, 0) * 170ms);
+  }
+  [data-motion="diagram"][data-state="in"] .seq-line {
+    transform-origin: 50% 0;
+    transform: scaleY(1);
+    transition: transform 520ms var(--ease-draw);
+    transition-delay: calc(var(--s, 0) * 170ms + 130ms);
+  }
+  [data-motion="diagram"][data-state="in"] .seq-chip {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity 480ms var(--ease-out)
+        calc(var(--s, 0) * 170ms + var(--i, 0) * 55ms + 90ms),
+      transform 480ms var(--ease-out)
+        calc(var(--s, 0) * 170ms + var(--i, 0) * 55ms + 90ms),
+      border-color 180ms ease-out 0ms,
+      background-color 180ms ease-out 0ms,
+      color 180ms ease-out 0ms,
+      box-shadow 220ms var(--ease-out) 0ms;
+  }
+  [data-motion="diagram"][data-state="in"] .seq-foot {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity 560ms var(--ease-out) 540ms,
+      transform 560ms var(--ease-out) 540ms;
+  }
+  [data-motion="diagram"][data-state="in"] .seq-hit-pulse {
+    animation: m-hit 900ms var(--ease-out) 520ms both;
+  }
+
+  /* -- 6. Background career trajectory rail & staggered institutional rows. -- */
+  [data-motion="rail"][data-state="armed"] .career-rail-line {
+    transform-origin: 50% 0;
+    transform: scaleY(0);
+  }
+  [data-motion="rail"][data-state="armed"] .background-v4__orgRow {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+
+  [data-motion="rail"][data-state="in"] .career-rail-line {
+    transform-origin: 50% 0;
+    transform: scaleY(1);
+    transition: transform 820ms var(--ease-draw) 80ms;
+  }
+  [data-motion="rail"][data-state="in"] .background-v4__orgRow {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity 580ms var(--ease-out) calc(var(--i, 0) * 105ms + 40ms),
+      transform 580ms var(--ease-out) calc(var(--i, 0) * 105ms + 40ms),
+      background-color 180ms ease-out 0ms;
+  }
+}
+
+/* ---------- Keyframes ---------- */
+
+@keyframes m-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+}
+
+@keyframes m-swap {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+}
+
+@keyframes m-sheet-next {
+  from {
+    opacity: 0;
+    transform: translate3d(6px, 0, 0);
+  }
+}
+
+@keyframes m-sheet-prev {
+  from {
+    opacity: 0;
+    transform: translate3d(-6px, 0, 0);
+  }
+}
+
+@keyframes m-menu {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes m-underline {
+  from {
+    background-size: 0% 0.065em;
+  }
+}
+
+@keyframes m-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes m-ping {
+  0% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+@keyframes m-hit {
+  0% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  45% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 24%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+}
