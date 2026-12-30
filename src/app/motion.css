@@ -203,8 +203,7 @@
 
   /* -- 1. Opening: hero arrives cleanly in sequence (< 1s). -- */
   .hero-in {
-    animation: m-rise 720ms var(--ease-out) both;
-    animation-delay: calc(var(--i, 0) * 80ms + 30ms);
+    animation: none;
   }
 
   #hero-title .text-accent {
@@ -327,9 +326,9 @@
     opacity: 1;
     transform: translate3d(0, 0, 0);
     transition:
-      opacity 680ms var(--ease-out),
-      transform 680ms var(--ease-out);
-    transition-delay: calc(var(--d, 0) * 110ms);
+      opacity 180ms var(--ease-out),
+      transform 180ms var(--ease-out);
+    transition-delay: 0ms;
   }
 
   /* -- 5. Analytical schematics: staged assembly in real time on viewport entry. -- */

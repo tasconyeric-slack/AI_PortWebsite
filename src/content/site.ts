@@ -85,7 +85,7 @@ export function getContent(l: Locale) {
       newTab: t("新窗口打开", "New tab"),
     },
     hero: {
-      positioning: t("个人作品集", "Portfolio"),
+      positioning: t("李禹泽 · AI 产品 / 模型评测 / 商业化策略", "Yuze Li · AI Products / Evaluation / Commercial Strategy"),
       heading:
         l === "zh"
           ? { lead: "研究。构建。", accent: "决策。" }
@@ -95,7 +95,7 @@ export function getContent(l: Locale) {
         "My background spans finance, internet products and business analysis. I study how people choose products and how companies turn demand into recurring revenue.\n\nI also build AI applications and evaluate how models perform on real tasks.",
       ),
       primaryCta: { href: "#work", label: t("查看作品", "Explore my work") },
-      secondaryCta: { href: "#contact", label: t("联系我", "Get in touch") },
+      secondaryCta: { href: "#evaluation", label: t("试做一次评测", "Try the scoring demo") },
       systems: {
         label: t("精选作品", "Selected work"),
         count: (a: number, b: number) =>

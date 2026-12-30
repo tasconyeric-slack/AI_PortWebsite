@@ -87,7 +87,7 @@ export function Price({ l, full }: Props) {
   const money = (v: number) =>
     l === "zh"
       ? Number((v / 10000).toFixed(2)) + " 万元"
-      : "¥" + v.toLocaleString("en-US");
+      : (v < 0 ? "-¥" : "¥") + Math.abs(v).toLocaleString("en-US");
   return (
     <div className="lab">
       <b>{t("年度假设 · 人民币", "Illustrative annual figures · CNY")}</b>
@@ -162,7 +162,7 @@ export function Price({ l, full }: Props) {
                 />
               </span>
               <span>
-                {u > d ? "+" : ""}¥{(u - d).toLocaleString("en-US")}
+                {u > d ? "+" : u < d ? "-" : ""}¥{Math.abs(u - d).toLocaleString("en-US")}
               </span>
             </button>
           ))}

@@ -206,8 +206,8 @@ export function Story({ l, id }: { l: Locale; id: number }) {
           {block(
             "先数合格交付，再算节省",
             "Count accepted work first",
-            "假设一个团队用 AI 整理材料。只有质量达标、按时交付的任务才计入工作量。客户要扣掉人工复核和维护记录的时间，供应商还要承担重试和专家兜底的开销。",
-            "Imagine a team using AI to prepare briefs. Count only on-time work that meets the quality bar. Deduct human review and record keeping from time saved. The supplier pays for retries and specialist intervention.",
+            "以投研团队整理尽调材料为例，每件任务交付一份附原文出处的公司摘要。下文用假设值做敏感性分析，未采用客户实测数据。只有质量达标、按时交付的任务才计入工作量。客户要扣掉人工复核和维护记录的时间，供应商还要承担重试和专家兜底的开销。",
+            "Consider an investment team producing one source-linked diligence brief per company. All inputs are illustrative assumptions. Count only on-time work that meets the quality bar. Deduct human review and record keeping from time saved. The supplier pays for retries and specialist intervention.",
           )}
           {block(
             "替代方案会改变价格",
@@ -233,6 +233,12 @@ export function Story({ l, id }: { l: Locale; id: number }) {
             "Two ¥14,000 gaps, two responses",
             "平台追赶时，客户上限降到 5 万元。要找办公套件仍做不好的任务，重新测算节时。长尾异常时，按每次专家介入 200 元、基础成本 12 元算，异常率从 5% 升到 20%，单件成本就从 22 元升到 52 元。此时应拆出疑难任务单独报价。",
             "When the platform catches up, the ceiling falls to ¥50,000. Retest time savings where the suite still struggles. With ¥12 base cost and ¥200 per intervention, an exception rate rising from 5% to 20% lifts unit cost from ¥22 to ¥52. Price difficult cases separately.",
+          )}
+          {block(
+            "续约合同怎么定价？",
+            "What should the renewal contract cover?",
+            "标准摘要按验收件数计费，漏引或错引由供应商免费返工。材料互相矛盾、需要专家判断时，先由客户确认加价。试点期间分别记录两类任务的复核时间和返工次数，再决定哪些任务值得签年度保底量。",
+            "Charge per accepted brief and correct citation errors at no extra cost. Get approval before billing for expert review of conflicting evidence. Track review time and rework separately for each group before committing to an annual minimum.",
           )}
           <aside>
             {t(

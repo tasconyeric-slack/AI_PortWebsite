@@ -40,7 +40,15 @@ export default async function Page(props: Props) {
       {t("查看案例", "Read case")} →
     </a>
   );
-  const go = (
+  const beauty = "https://beautytest.byliyz.com/";
+  const sample = beauty + "report/sample";
+  const temu = `https://fin.byliyz.com/${l}/research/temu/`;
+  const next = (id + 1) % paths.length;
+  const go = (i: number) => i === 0 ? (
+    <a className="btn btn-primary" {...externalProps(beauty)} href={beauty}>
+      {t("体验 BeautyAI", "Try BeautyAI")} ↗
+    </a>
+  ) : (
     <a className="btn btn-primary" {...externalProps(pub)} href={pub}>
       {t("体验 Public Markets", "Try Public Markets")} ↗
     </a>
@@ -109,7 +117,7 @@ export default async function Page(props: Props) {
                               : t("对照发型预览", "Compare hairstyles")}{" "}
                             →
                           </a>
-                          {i === 1 && go}
+                          {go(i)}
                         </div>
                       }
                       diagram={
@@ -182,6 +190,18 @@ export default async function Page(props: Props) {
                   </div>
                   <Price l={l} />
                 </div>
+                <div className="feature">
+                  <div>
+                    <span className="type-label">{t("跨境电商 · 2024 年 3 月", "Cross-border commerce · March 2024")}</span>
+                    <h3 className="type-h4 mt-4">{t("Temu：极致低价背后的商业逻辑", "Temu: The Economics of Ultra-Low Prices")}</h3>
+                    <p>{t("对比 Temu、SHEIN 和 Amazon 的同类商品价格，拆解全托管模式下每笔订单的毛利、履约成本与获客成本。", "I compared similar products on Temu, SHEIN and Amazon, then broke down gross profit, fulfillment and acquisition costs per order.")}</p>
+                    <a className="link" href={temu} {...externalProps(temu)}>{t("阅读 Temu 研究", "Read the Temu study")} ↗</a>
+                  </div>
+                  <div className="consideration">
+                    <b>{t("提高客单价，能让一单扭亏吗？", "Can a larger basket make an order profitable?")}</b>
+                    {t("在这组测算中，客单价提高带来的新增毛利只能填补约三分之二的单均亏损。剩下的缺口，取决于合单发货能省下多少运费。", "In this model, gross profit from a larger basket covers about two thirds of the loss per order. Closing the gap depends on shipping savings from combining items.")}
+                  </div>
+                </div>
               </section>
             </Container>
           </>
@@ -229,10 +249,25 @@ export default async function Page(props: Props) {
               >
                 {questions[id]}
               </p>
+              <div className="consideration mt-6">
+                <b>{[t("发型对照实验", "Hairstyle comparison"), t("引用核验实验", "Citation test"), t("评分示例", "Scoring example"), t("续约情景测算", "Renewal scenario")][id]}</b>
+                {[
+                  t("用同一张合成人像、两组固定随机种子对比 v0.6 和 v0.7。新版增加长度、分缝和刘海约束，逐项检查发型是否到位、五官是否保留。", "I compared v0.6 and v0.7 on one synthetic portrait with two fixed seeds. The revision specifies length, part and fringe. Compare style accuracy and identity separately."),
+                  t("在独立实验中，我把首项 PPI 引用换成核心 CPI。0.9% 能在原文找到，但对应的 PPI 是 3.5%。核对指标才能发现这处错引。", "In a separate test I swapped the first PPI citation for core CPI. The source contains 0.9%, but PPI was 3.5%. Checking the metric exposes the error."),
+                  t("我把交付完整性和计算准确性分开评分。三份模拟回答中，有一份列齐了 320 元和 180 元，却把合计写成了 510 元。", "I scored completeness and accuracy separately across three sample answers. One lists both ¥320 and ¥180 but reports a total of ¥510."),
+                  t("按每年 1,200 件合格交付测算，每件净节时从 30 分钟降到 15 分钟，双方就从有 4.6 万元议价空间变为相差 1.4 万元。", "At 1,200 accepted briefs a year, cutting net savings from 30 to 15 minutes per brief turns ¥46,000 of negotiating room into a ¥14,000 shortfall."),
+                ][id]}
+              </div>
+              {id < 2 && <div className="actions">
+                {go(id)}
+                {id === 0 && <a className="link" href={sample} {...externalProps(sample)}>{t("免上传查看示例报告", "View sample without uploading")} ↗</a>}
+              </div>}
             </header>
             <Story l={l} id={id} />
             <div className="actions">
-              {id === 1 && go}
+              <a className="link" href={link(next)}>
+                {t("下一篇", "Next")} · {names[next]} →
+              </a>
               <a className="link" href={homePath(l)}>
                 {t("返回首页", "Back to home")} ↑
               </a>
